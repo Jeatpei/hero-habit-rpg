@@ -1,0 +1,25 @@
+{
+  "name": "操場勇者：習慣打怪＆寒暑假運動冒險",
+  "short_name": "操場勇者RPG",
+  "description": "專為國小寒暑假運動集點與個人自律打造的習慣打怪 RPG：完成跳繩、慢跑、寫功課或自訂習慣就能打倒魔王、升級抽 24 枚收藏徽章、兌換獎勵並匯出冒險認證單！",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF4E6",
+  "theme_color": "#1E7A56",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

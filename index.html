@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>操場勇者：習慣打怪＆寒暑假運動冒險 RPG</title>
+  <meta name="description" content="免費離線習慣打怪 RPG：專為台灣國小學生寒暑假運動集點與個人自律打造！每天完成跳繩、慢跑、寫功課或自訂習慣就能打倒魔王、升級抽 24 枚收藏徽章、兌換獎勵並匯出冒險成果單！" />
+  <meta name="theme-color" content="#1E7A56" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="操場勇者圖示" class="brand-icon" />
+        <div class="brand-text">
+          <h1>操場勇者：習慣打怪＆寒暑假冒險</h1>
+          <p class="brand-sub">每天完成跳繩、慢跑、寫功課或自訂習慣 → 打倒魔王、升級抽徽章！</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-export-cert" class="tool-btn primary" title="匯出寒暑假冒險成果認證單圖片">
+          <span>🏅</span><span class="hide-sm">成果單</span>
+        </button>
+        <button type="button" id="btn-edit-hero" class="tool-btn" title="設定勇者姓名與頭像">
+          <span>✏️</span><span class="hide-sm">勇者卡</span>
+        </button>
+        <button type="button" id="btn-mute" class="tool-btn" title="切換 RPG 音效">
+          <span id="mute-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Status + Boss Battle Arena -->
+    <section class="arena-grid" aria-label="勇者狀態與魔王戰場">
+      <!-- Hero Card -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <button type="button" id="btn-hero-avatar" class="hero-avatar-btn" title="點擊更換勇者造型">🏃</button>
+          <div class="hero-info">
+            <div class="hero-name-row">
+              <h2 id="hero-name" class="hero-name">操場小勇者</h2>
+              <span id="hero-lv" class="lv-pill">Lv.1</span>
+            </div>
+            <div id="hero-title" class="hero-title-tag">🏅 稱號：冒險新星（點徽章可裝備）</div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>⭐ 勇者經驗值 XP（升級送免費抽徽章券！）</span>
+            <span id="xp-text">0 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="xp-fill" class="bar-fill xp" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="hero-resources">
+          <div class="res-box">
+            <div class="res-label">💰 金幣</div>
+            <div id="res-coins" class="res-val">0</div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">🎟️ 扭蛋券</div>
+            <div id="res-tickets" class="res-val">1</div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">🔥 連續天數</div>
+            <div id="res-streak" class="res-val">0 天</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boss Card -->
+      <div class="boss-card">
+        <div class="boss-head">
+          <span id="boss-stage-tag" class="boss-stage-tag">⚔️ 第 1 關魔王</span>
+          <span id="boss-defeated-count" style="font-size:0.8rem;font-weight:800;color:var(--ink-muted);">已擊敗 0 隻魔王</span>
+        </div>
+
+        <div class="boss-stage">
+          <div id="boss-sprite-wrap" class="boss-sprite-wrap"></div>
+          <div class="boss-details">
+            <h2 id="boss-name" class="boss-name">沙發馬鈴薯魔王</h2>
+            <p id="boss-quote" class="boss-quote">「不要出門啦～躺在沙發吹冷氣多舒服！」</p>
+          </div>
+        </div>
+
+        <div class="bar-row" style="margin-bottom:0;">
+          <div class="bar-meta">
+            <span>❤️ 魔王血量 HP（完成習慣即可發動攻擊！）</span>
+            <span id="boss-hp-text">100 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="boss-hp-fill" class="bar-fill hp" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Main Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="功能切換">
+      <button type="button" class="nav-tab active" data-tab="quests" id="tab-quests">
+        <span>⚔️</span><span>今日打怪習慣</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="gacha" id="tab-gacha">
+        <span>🎁</span><span>抽徽章＆圖鑑</span>
+        <span id="nav-ticket-badge" class="ticket-dot">1</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="shop" id="tab-shop">
+        <span>🏪</span><span>獎勵兌換小舖</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="log" id="tab-log">
+        <span>📅</span><span>冒險日曆＆認證</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- ===================================================
+           PANEL 1: 今日打怪習慣 (Daily Quests)
+           =================================================== -->
+      <section id="panel-quests" class="panel active" aria-labelledby="quests-h2">
+        <div class="stage-card">
+          <div class="section-head">
+            <div>
+              <h2 id="quests-h2">⚔️ 今日打怪任務（點左邊武器鈕直接攻擊魔王！）</h2>
+              <p class="section-sub" id="today-summary">今天已完成 0 / 0 項任務・明天打開自動刷新每日打怪！</p>
+            </div>
+            <button type="button" id="btn-open-add-habit" class="btn btn-forest">＋ 新增自訂習慣</button>
+          </div>
+
+          <div class="preset-strip">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--ink-muted);">⚡ 快速套用任務組：</span>
+            <button type="button" id="btn-preset-student" class="mini-btn accent">🎒 國小寒暑假運動冒險</button>
+            <button type="button" id="btn-preset-personal" class="mini-btn">🎸 個人自律＆寫歌打怪</button>
+            <button type="button" id="btn-reset-today" class="mini-btn" style="margin-left:auto;">↺ 重置今日勾選</button>
+          </div>
+
+          <div id="quest-list" class="quest-list"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           PANEL 2: 抽徽章＆24枚收藏圖鑑 (Gacha & Badges)
+           =================================================== -->
+      <section id="panel-gacha" class="panel" aria-labelledby="gacha-h2">
+        <div class="stage-card">
+          <div class="section-head">
+            <div>
+              <h2 id="gacha-h2">🎁 升級抽徽章扭蛋機＆冒險圖鑑</h2>
+              <p class="section-sub">每次升級免費送 1 張扭蛋券，也能用 50 金幣抽獎！點已解鎖的徽章可裝備成勇者稱號。</p>
+            </div>
+            <span id="badge-progress" class="lv-pill" style="background:var(--orange);">圖鑑 0 / 24</span>
+          </div>
+
+          <div class="gacha-hero">
+            <div id="capsule-stage" class="capsule-stage">🎰</div>
+            <div style="font-weight:900;font-size:1.08rem;margin-bottom:6px;">
+              目前擁有：<strong id="gacha-tickets-val" style="color:var(--crimson);">1</strong> 張免費扭蛋券 ｜
+              <strong id="gacha-coins-val" style="color:var(--gold-dark);">0</strong> 金幣
+            </div>
+            <div id="gacha-result-card" class="gacha-result-card">
+              <span id="gr-rarity" class="rarity-tag rarity-R">R</span>
+              <div id="gr-emoji" style="font-size:2.8rem;line-height:1.1;">🏃</div>
+              <div id="gr-name" style="font-weight:900;font-size:1.15rem;margin-top:4px;"></div>
+              <div id="gr-desc" style="font-size:0.84rem;color:var(--ink-muted);margin-top:2px;"></div>
+              <div id="gr-status" style="font-size:0.8rem;font-weight:800;color:var(--forest);margin-top:6px;"></div>
+            </div>
+            <div class="gacha-actions">
+              <button type="button" id="btn-draw-ticket" class="btn btn-orange">🎟️ 用扭蛋券免費抽！</button>
+              <button type="button" id="btn-draw-coin" class="btn btn-gold">💰 花 50 金幣抽一次</button>
+            </div>
+          </div>
+
+          <div id="badge-grid" class="badge-grid"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           PANEL 3: 獎勵兌換小舖 (Reward Shop)
+           =================================================== -->
+      <section id="panel-shop" class="panel" aria-labelledby="shop-h2">
+        <div class="stage-card">
+          <div class="section-head">
+            <div>
+              <h2 id="shop-h2">🏪 勇者獎勵兌換小舖（家長／老師／自己都能自訂！）</h2>
+              <p class="section-sub">把努力打怪賺來的金幣，換成真實生活裡的小確幸獎勵！</p>
+            </div>
+            <button type="button" id="btn-open-add-reward" class="btn btn-sky">＋ 新增自訂獎勵</button>
+          </div>
+
+          <div id="shop-grid" class="shop-grid"></div>
+
+          <div style="margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--border);">
+            <h3 style="margin:0 0 8px;font-size:0.96rem;font-weight:900;">🧾 最近兌換紀錄</h3>
+            <div id="redeem-log" style="font-size:0.85rem;color:var(--ink-muted);display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           PANEL 4: 冒險日曆＆開學認證單 (Log & Certificate)
+           =================================================== -->
+      <section id="panel-log" class="panel" aria-labelledby="log-h2">
+        <div class="stage-card">
+          <div class="section-head">
+            <div>
+              <h2 id="log-h2">📅 寒暑假冒險打卡月曆＆成果認證單</h2>
+              <p class="section-sub" id="cal-month-title">本月運動與習慣打卡紀錄（顏色越深代表當天完成越多項！）</p>
+            </div>
+          </div>
+
+          <div id="cal-grid" class="cal-grid"></div>
+
+          <div class="cert-box">
+            <div>
+              <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:900;">🏅 一鍵匯出《寒暑假運動冒險成果單》</h3>
+              <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);">
+                自動印上勇者姓名、班級座號、等級、累積完成任務數、擊敗魔王數與收集徽章，直接存成圖片交給老師或分享！
+              </p>
+            </div>
+            <button type="button" id="btn-export-cert-2" class="btn btn-forest">🖼️ 下載認證單圖片 (.png)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: Add Custom Habit -->
+  <div id="habit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
+    <div class="modal-card">
+      <h3 id="habit-modal-title">⚔️ 新增我的打怪習慣</h3>
+      <div class="form-field">
+        <label for="nh-title">任務名稱</label>
+        <input type="text" id="nh-title" placeholder="例如：跳繩 200 下、練習運球 10 分鐘、背英文單字" maxlength="36" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-field">
+          <label for="nh-emoji">圖示 Emoji</label>
+          <input type="text" id="nh-emoji" value="⚡" maxlength="6" />
+        </div>
+        <div class="form-field">
+          <label for="nh-cat">任務分類</label>
+          <select id="nh-cat">
+            <option value="🏃 運動">🏃 運動</option>
+            <option value="📚 功課">📚 功課</option>
+            <option value="🌿 生活">🌿 生活</option>
+            <option value="🎵 創作">🎵 創作</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="nh-diff">難度與獎勵</label>
+        <select id="nh-diff">
+          <option value="easy">輕鬆任務（18 傷害・15 XP・12 金幣）</option>
+          <option value="normal" selected>標準任務（28 傷害・25 XP・20 金幣）</option>
+          <option value="hard">大挑戰！（42 傷害・40 XP・32 金幣）</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="habit-modal">取消</button>
+        <button type="button" id="btn-save-habit" class="btn btn-forest">⚔️ 加入打怪清單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Add Custom Reward -->
+  <div id="reward-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title">
+    <div class="modal-card">
+      <h3 id="reward-modal-title">🏪 新增自訂獎勵</h3>
+      <div class="form-field">
+        <label for="nr-title">獎勵內容</label>
+        <input type="text" id="nr-title" placeholder="例如：玩 Switch 30 分鐘、去夜市吃地瓜球" maxlength="32" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-field">
+          <label for="nr-emoji">圖示 Emoji</label>
+          <input type="text" id="nr-emoji" value="🎁" maxlength="6" />
+        </div>
+        <div class="form-field">
+          <label for="nr-cost">需要金幣</label>
+          <input type="number" id="nr-cost" min="10" max="9999" value="80" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="reward-modal">取消</button>
+        <button type="button" id="btn-save-reward" class="btn btn-sky">💾 放進小舖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Edit Hero Profile -->
+  <div id="hero-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hero-modal-title">
+    <div class="modal-card">
+      <h3 id="hero-modal-title">✏️ 編輯勇者冒險卡</h3>
+      <div class="form-field">
+        <label for="hp-name">勇者姓名／暱稱</label>
+        <input type="text" id="hp-name" maxlength="16" placeholder="例如：王小明、倔強的體育老師" />
+      </div>
+      <div class="form-field">
+        <label for="hp-class">班級座號或冒險宣言（會印在成果認證單上）</label>
+        <input type="text" id="hp-class" maxlength="24" placeholder="例如：五年三班 12 號・寒假運動大作戰" />
+      </div>
+      <div class="form-field">
+        <label>選擇勇者造型</label>
+        <div id="avatar-picker" class="avatar-picker"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="hero-modal">取消</button>
+        <button type="button" id="btn-save-hero" class="btn btn-forest">💾 儲存勇者卡</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
